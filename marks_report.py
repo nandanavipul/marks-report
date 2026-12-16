@@ -37,6 +37,7 @@ results = students if not choice else [
 ]
 
 print("\nFiltered results:")
+print(f"Students found: {len(results)}")
 for student in results:
     print(f"{student['Student ID']} | {student['Name']} | " + " | ".join(f"{s}: {student[s]}" for s in subjects))
 
