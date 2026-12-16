@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Marks Report</title>
+  <style>
+    body {font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; background: #f5f7fa;}
+    h1 {text-align: center;} .card {background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px #ddd;}
+    input {width: 100%; padding: 10px; margin-bottom: 15px; box-sizing: border-box;}
+    table {border-collapse: collapse; width: 100%;} th, td {border: 1px solid #ddd; padding: 10px; text-align: center;}
+    th {background: #2563eb; color: white;} tr:nth-child(even) {background: #f8fafc;} .averages {margin-top: 20px;}
+  </style>
+</head>
+<body>
+  <h1>Student Marks Report</h1>
+  <div class="card">
+    <input id="search" type="text" placeholder="Search by name or student ID" oninput="filterRows()">
+    <table>
+      <thead><tr><th>Student ID</th><th>Name</th><th>Math</th><th>Science</th><th>English</th></tr></thead>
+      <tbody id="studentRows"><tr><td>101</td><td>Aarav</td><td>78</td><td>85</td><td>82</td></tr><tr><td>102</td><td>Meera</td><td>92</td><td>88</td><td>90</td></tr><tr><td>103</td><td>Rohan</td><td>70</td><td>75</td><td>72</td></tr><tr><td>104</td><td>Ananya</td><td>88</td><td>91</td><td>86</td></tr><tr><td>105</td><td>Kiran</td><td>65</td><td>68</td><td>74</td></tr></tbody>
+    </table>
+    <table class="averages"><thead><tr><th>Overall Average</th><th>Math</th><th>Science</th><th>English</th></tr></thead>
+      <tbody><tr><th>80.27</th><th>78.60</th><th>81.40</th><th>80.80</th></tr></tbody></table>
+  </div>
+  <script>
+    function filterRows() {
+      const value = document.getElementById('search').value.toLowerCase();
+      document.querySelectorAll('#studentRows tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(value) ? '' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

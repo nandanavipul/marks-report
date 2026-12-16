@@ -1,41 +1,36 @@
 # Marks Report
 
-A simple Python command-line application that reads student marks from `marks.csv`, prints subject averages and an overall average, and optionally filters the results by student name or ID.
+A Python marks report that reads `marks.csv`, calculates subject and overall averages, filters students, and generates `index.html` for GitHub Pages.
 
-## Requirements
-
-- Python 3
-
-No third-party packages are required.
-
-## CSV format
-
-The `marks.csv` file must use a header row. `Student ID` and `Name` identify each student, and every remaining column is treated as a subject.
-
-```csv
-Student ID,Name,Math,Science,English
-101,Aarav,78,85,82
-102,Meera,92,88,90
-```
-
-Subject marks must be integer values.
-
-## Run
-
-From the project directory, run:
+## Run locally
 
 ```powershell
 python marks_report.py
 ```
 
-The application will display all student marks and averages. It then prompts for a name or student ID:
+Press Enter at the search prompt to generate the complete report. Open `index.html` in a browser.
 
-- Enter text to match a name (for example, `Aarav`) or an exact student ID (for example, `101`).
-- Leave the prompt blank to show all students again.
-- If no student matches, the application displays `No matching student found.`
+## GitHub Pages
+
+1. Push all files to GitHub.
+2. Open **Settings → Pages**.
+3. Under **Build and deployment**, select **Deploy from a branch**.
+4. Choose `main` and `/ (root)`.
+5. Save and open the Pages URL.
+
+The HTML page includes a live name or student ID search.
+
+## CSV format
+
+```csv
+Student ID,Name,Math,Science,English
+101,Aarav,78,85,82
+```
+
+Every column after `Name` is treated as a subject. Marks must be integers.
 
 ## Files
 
-- `marks_report.py` - reads and processes `marks.csv`.
-- `marks.csv` - student names, IDs, and subject marks.
-- `.gitignore` - excludes local Python and editor-generated files from Git.
+- `marks_report.py` — generates the report and `index.html`.
+- `marks.csv` — student details and marks.
+- `index.html` — GitHub Pages report.
