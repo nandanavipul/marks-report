@@ -8,42 +8,61 @@ with open(FILENAME, newline="", encoding="utf-8") as file:
 
 subjects = [key for key in students[0] if key not in ("Student ID", "Name")]
 
+
+def calculate_averages(selected):
+    subject_averages = {
+        subject: sum(int(student[subject]) for student in selected) / len(selected)
+        for subject in subjects
+    }
+    overall = sum(subject_averages.values()) / len(subject_averages)
+    return subject_averages, overall
+
+
 print("Student Marks")
 print("-" * 40)
 for student in students:
     print(f"{student['Student ID']} | {student['Name']} | " + " | ".join(f"{s}: {student[s]}" for s in subjects))
 
-print("\nAverage marks:")
-subject_averages = {}
-for subject in subjects:
-    average = sum(int(s[subject]) for s in students) / len(students)
-    subject_averages[subject] = average
+print("\nAverage of all students:")
+subject_averages, overall_average = calculate_averages(students)
+for subject, average in subject_averages.items():
     print(f"{subject}: {average:.2f}")
-
-all_marks = [int(student[subject]) for student in students for subject in subjects]
-overall_average = sum(all_marks) / len(all_marks)
 print(f"Overall average: {overall_average:.2f}")
 
 print("\nSearch/filter")
 choice = input("Enter name or student ID (leave blank to show all): ").strip().lower()
-results = students
-if choice:
-    results = [s for s in students if choice in s["Name"].lower() or choice == s["Student ID"]]
+results = students if not choice else [
+    student for student in students
+    if choice in student["Name"].lower() or choice == student["Student ID"]
+]
 
 print("\nFiltered results:")
 for student in results:
     print(f"{student['Student ID']} | {student['Name']} | " + " | ".join(f"{s}: {student[s]}" for s in subjects))
 
-if not results:
+if results:
+    subject_averages, overall_average = calculate_averages(results)
+    print("\nAverage of selected students:")
+    for subject, average in subject_averages.items():
+        print(f"{subject}: {average:.2f}")
+    print(f"Overall average: {overall_average:.2f}")
+else:
     print("No matching student found.")
 
 headers = ''.join(f"<th>{subject}</th>" for subject in subjects)
+initial_subject_averages = calculate_averages(students)[0]
+initial_overall = calculate_averages(students)[1]
 rows = ''.join(
-    "<tr><td>" + student["Student ID"] + "</td><td>" + student["Name"] + "</td>" +
-    ''.join(f'<td>{student[subject]}</td>' for subject in subjects) + "</tr>"
+    "<tr data-id='" + student["Student ID"] + "' data-name='" + student["Name"].lower() + "'>"
+    "<td>" + student["Student ID"] + "</td><td>" + student["Name"] + "</td>" +
+    ''.join(f'<td>{student[subject]}</td>' for subject in subjects) +
+    f'<td>{sum(int(student[s]) for s in subjects) / len(subjects):.2f}</td></tr>'
     for student in students
 )
-average_cells = ''.join(f"<th>{average:.2f}</th>" for average in subject_averages.values())
+initial_average_cells = ''.join(
+    f"<td id='average-{i}'>{average:.2f}</td>"
+    for i, average in enumerate(initial_subject_averages.values())
+)
 
 html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -64,17 +83,50 @@ html = f"""<!DOCTYPE html>
   <div class="card">
     <input id="search" type="text" placeholder="Search by name or student ID" oninput="filterRows()">
     <table>
-      <thead><tr><th>Student ID</th><th>Name</th>{headers}</tr></thead>
+      <thead><tr><th>Student ID</th><th>Name</th>{headers}<th>Student Average</th></tr></thead>
       <tbody id="studentRows">{rows}</tbody>
     </table>
-    <table class="averages"><thead><tr><th>Overall Average</th>{''.join(f'<th>{subject}</th>' for subject in subjects)}</tr></thead>
-      <tbody><tr><th>{overall_average:.2f}</th>{average_cells}</tr></tbody></table>
+    <table class="averages">
+      <thead><tr><th>Overall Average</th>{''.join(f'<th>{subject}</th>' for subject in subjects)}</tr></thead>
+      <tbody><tr><td id="overallAverage">{initial_overall:.2f}</td>{initial_average_cells}</tr></tbody>
+    </table>
   </div>
   <script>
+    const subjects = {subjects!r};
+
     function filterRows() {{
       const value = document.getElementById('search').value.toLowerCase();
+      const visibleRows = [];
+
       document.querySelectorAll('#studentRows tr').forEach(row => {{
-        row.style.display = row.textContent.toLowerCase().includes(value) ? '' : 'none';
+        const matches = row.dataset.name.includes(value) || row.dataset.id.includes(value);
+        row.style.display = matches ? '' : 'none';
+        if (matches) visibleRows.push(row);
+      }});
+
+      if (visibleRows.length === 0) {{
+        document.getElementById('overallAverage').textContent = '0.00';
+        subjects.forEach((subject, i) => document.getElementById('average-' + i).textContent = '0.00');
+        return;
+      }}
+
+      let subjectTotals = subjects.map(() => 0);
+      let allMarks = 0;
+
+      visibleRows.forEach(row => {{
+        const cells = row.querySelectorAll('td');
+        subjects.forEach((subject, i) => {{
+          const mark = Number(cells[i + 2].textContent);
+          subjectTotals[i] += mark;
+          allMarks += mark;
+        }});
+      }});
+
+      const count = visibleRows.length;
+      const subjectAverages = subjectTotals.map(total => total / count);
+      document.getElementById('overallAverage').textContent = (allMarks / (count * subjects.length)).toFixed(2);
+      subjectAverages.forEach((average, i) => {{
+        document.getElementById('average-' + i).textContent = average.toFixed(2);
       }});
     }}
   </script>
